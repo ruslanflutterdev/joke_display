@@ -14,7 +14,7 @@ class JokeDataProvider extends InheritedWidget {
     required this.removeJoke,
   });
 
-  static JokeDataProvider of(BuildContext context) {
+  static  JokeDataProvider of(BuildContext context) {
     final result = context
         .dependOnInheritedWidgetOfExactType<JokeDataProvider>();
     if (result == null) {
