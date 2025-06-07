@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:joke_display/models/joke_model.dart';
 import 'package:joke_display/repository/joke_repository.dart';
-import 'package:joke_display/screens/favorite_jokes_screen.dart';
+import '../core/app_routes.dart';
+import '../provider/joke_data_provider.dart';
 
 class JokeScreen extends StatefulWidget {
   const JokeScreen({super.key});
@@ -13,7 +14,6 @@ class JokeScreen extends StatefulWidget {
 class _JokeScreenState extends State<JokeScreen> {
   JokeModel? _currentJoke;
   final JokeRepository _jokeRepository = JokeRepository();
-  final List<JokeModel> _favoriteJokes = [];
 
   @override
   void initState() {
@@ -39,11 +39,11 @@ class _JokeScreenState extends State<JokeScreen> {
 
   void _addJokeToFavorites() {
     if (_currentJoke != null) {
-      if (!_favoriteJokes.any((joke) => joke.id == _currentJoke!.id)) {
-        setState(() {
-          _currentJoke!.isFavorite = true;
-          _favoriteJokes.add(_currentJoke!);
-        });
+      final jokeDataProvider = JokeDataProvider.of(context);
+      if (!jokeDataProvider.favoriteJokes.any(
+        (joke) => joke.id == _currentJoke!.id,
+      )) {
+        jokeDataProvider.addJoke(_currentJoke!);
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('Шутка добавлена в избранное!')));
@@ -55,16 +55,6 @@ class _JokeScreenState extends State<JokeScreen> {
     }
   }
 
-  void _removeJokeFromFavorites(JokeModel joke) {
-    setState(() {
-      joke.isFavorite = false;
-      _favoriteJokes.removeWhere((favJoke) => favJoke.id == joke.id);
-    });
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('Шутка удалена из избранного!')));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -74,14 +64,9 @@ class _JokeScreenState extends State<JokeScreen> {
           IconButton(
             icon: Icon(Icons.favorite),
             onPressed: () {
-              Navigator.push(
+              Navigator.pushNamed(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => FavoriteJokesScreen(
-                    favoriteJokes: _favoriteJokes,
-                    onRemove: _removeJokeFromFavorites,
-                  ),
-                ),
+                AppRoutes.favoriteJokes,
               );
             },
           ),

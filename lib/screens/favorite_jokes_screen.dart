@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import '../models/joke_model.dart';
+import '../provider/joke_data_provider.dart';
 
 class FavoriteJokesScreen extends StatelessWidget {
-  final List<JokeModel> favoriteJokes;
-  final Function(JokeModel) onRemove;
-
-  const FavoriteJokesScreen({
-    super.key,
-    required this.favoriteJokes,
-    required this.onRemove,
-  });
+  const FavoriteJokesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final jokeDataProvider = JokeDataProvider.of(context);
+    final List<JokeModel> favoriteJokes = jokeDataProvider.favoriteJokes;
+
     return Scaffold(
       appBar: AppBar(title: Text('Избранные шутки')),
       body: favoriteJokes.isEmpty
@@ -41,7 +38,14 @@ class FavoriteJokesScreen extends StatelessWidget {
                         ),
                         IconButton(
                           icon: Icon(Icons.delete, color: Colors.red),
-                          onPressed: () => onRemove(joke),
+                          onPressed: () {
+                            jokeDataProvider.removeJoke(joke);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Шутка удалена из избранного!'),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
