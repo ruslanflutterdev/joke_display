@@ -14,6 +14,7 @@ class JokeScreen extends StatefulWidget {
 class _JokeScreenState extends State<JokeScreen> {
   JokeModel? _currentJoke;
   final JokeRepository _jokeRepository = JokeRepository();
+  int _favoriteCount = 0;
 
   @override
   void initState() {
@@ -21,16 +22,35 @@ class _JokeScreenState extends State<JokeScreen> {
     _fetchNewJoke();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateFavoriteCount();
+  }
+
+  void _updateFavoriteCount() {
+    final jokeDataProvider = JokeDataProvider.of(context);
+    setState(() {
+      _favoriteCount = jokeDataProvider.favoriteJokes.length;
+    });
+  }
+
   Future<void> _fetchNewJoke() async {
     setState(() {
       _currentJoke = null;
     });
+
     try {
       final joke = await _jokeRepository.fetchRandomJoke();
+
+      if (!mounted) return;
+
       setState(() {
         _currentJoke = joke;
       });
     } catch (e) {
+      if (!mounted) return;
+
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Ошибка загрузки шутки: $e')));
@@ -44,6 +64,7 @@ class _JokeScreenState extends State<JokeScreen> {
         (joke) => joke.id == _currentJoke!.id,
       )) {
         jokeDataProvider.addJoke(_currentJoke!);
+        _updateFavoriteCount();
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('Шутка добавлена в избранное!')));
@@ -61,14 +82,33 @@ class _JokeScreenState extends State<JokeScreen> {
       appBar: AppBar(
         title: Text('Шутки здесь'),
         actions: [
-          IconButton(
-            icon: Icon(Icons.favorite),
-            onPressed: () {
-              Navigator.pushNamed(
-                context,
-                AppRoutes.favoriteJokes,
-              );
-            },
+          Stack(
+            children: [
+              if (_favoriteCount > 0)
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Container(
+                    padding: EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints: BoxConstraints(minWidth: 18, minHeight: 18),
+                    child: Text(
+                      '$_favoriteCount',
+                      style: TextStyle(color: Colors.white, fontSize: 12),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              IconButton(
+                icon: Icon(Icons.favorite),
+                onPressed: () {
+                  Navigator.pushNamed(context, AppRoutes.favoriteJokes);
+                },
+              ),
+            ],
           ),
         ],
       ),

@@ -2,17 +2,46 @@ import 'package:flutter/material.dart';
 import '../models/joke_model.dart';
 import '../provider/joke_data_provider.dart';
 
-class FavoriteJokesScreen extends StatelessWidget {
+class FavoriteJokesScreen extends StatefulWidget {
   const FavoriteJokesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final jokeDataProvider = JokeDataProvider.of(context);
-    final List<JokeModel> favoriteJokes = jokeDataProvider.favoriteJokes;
+  State<FavoriteJokesScreen> createState() => _FavoriteJokesScreenState();
+}
 
+class _FavoriteJokesScreenState extends State<FavoriteJokesScreen> {
+  late List<JokeModel> _favoriteJokes;
+  late int _favoriteCount;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateJokesFromProvider();
+  }
+
+  void _updateJokesFromProvider() {
+    final jokeDataProvider = JokeDataProvider.of(context);
+    setState(() {
+      _favoriteJokes = jokeDataProvider.favoriteJokes;
+      _favoriteCount = _favoriteJokes.length;
+    });
+  }
+
+  void _removeJoke(JokeModel joke) {
+    final jokeDataProvider = JokeDataProvider.of(context);
+    jokeDataProvider.removeJoke(joke);
+    _updateJokesFromProvider();
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Шутка удалена из избранного!')));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Избранные шутки')),
-      body: favoriteJokes.isEmpty
+      appBar: AppBar(title: Text('Избранные шутки ($_favoriteCount)')),
+      body: _favoriteJokes.isEmpty
           ? Center(
               child: Text(
                 'Список избранного пуст.',
@@ -20,9 +49,9 @@ class FavoriteJokesScreen extends StatelessWidget {
               ),
             )
           : ListView.builder(
-              itemCount: favoriteJokes.length,
+              itemCount: _favoriteJokes.length,
               itemBuilder: (context, index) {
-                final joke = favoriteJokes[index];
+                final joke = _favoriteJokes[index];
                 return Card(
                   margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Padding(
@@ -39,12 +68,7 @@ class FavoriteJokesScreen extends StatelessWidget {
                         IconButton(
                           icon: Icon(Icons.delete, color: Colors.red),
                           onPressed: () {
-                            jokeDataProvider.removeJoke(joke);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Шутка удалена из избранного!'),
-                              ),
-                            );
+                            _removeJoke(joke);
                           },
                         ),
                       ],
