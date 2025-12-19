@@ -1,16 +1,40 @@
-# joke_display
+# 😂 Joke Display App
 
-A new Flutter project.
+**Joke Display** — это веселое мобильное приложение на Flutter, которое поднимает настроение! Приложение загружает случайные шутки из интернета и позволяет сохранять самые смешные из них в список избранного.
 
-## Getting Started
+## ✨ Основные возможности
 
-This project is a starting point for a Flutter application.
+* **🎲 Случайные шутки**: Получение новой шутки одним нажатием.
+* **❤️ Избранное**: Возможность добавлять понравившиеся шутки в отдельный список, чтобы перечитывать их позже.
+* **📜 Список лучших**: Экран просмотра всех сохраненных шуток.
+* **🔄 Обработка состояний**: Корректное отображение загрузки (Loading) и ошибок при отсутствии интернета.
+* **📱 Чистый UI**: Простой и интуитивно понятный интерфейс.
 
-A few resources to get you started if this is your first Flutter project:
+## 🛠 Технологический стек
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+* **Фреймворк**: [Flutter](https://flutter.dev/) (Dart)
+* **Управление состоянием**: [Provider](https://pub.dev/packages/provider) — используется для управления данными шуток и списком избранного (`JokeDataProvider`).
+* **Сеть**: `http` (предположительно) — для выполнения запросов к API шуток.
+* **Архитектура**:
+    * **Repository Pattern**: Логика получения данных вынесена в `joke_repository.dart`.
+    * **MVVM-style**: Разделение на Модели, Провайдеры (ViewModel) и Экраны (View).
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 📂 Структура проекта
+
+Проект организован по слоям для удобства поддержки и расширения:
+
+```text
+lib/
+├── core/
+│   └── app_routes.dart          # Навигация и маршруты
+├── models/
+│   └── joke_model.dart          # Модель данных шутки (setup, punchline)
+├── provider/
+│   ├── joke_data_provider.dart  # Логика управления состоянием
+│   └── joke_data_state.dart     # Состояния UI (Loading, Success, Error)
+├── repository/
+│   └── joke_repository.dart     # Слой работы с API
+├── screens/
+│   ├── joke_screen.dart         # Главный экран с карточкой шутки
+│   └── favorite_jokes_screen.dart # Экран избранных шуток
+└── main.dart                    # Точка входа
